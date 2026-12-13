@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی کارت‌های فعل - عربی هشتم</title>
+    <style>
+        :root {
+            --color-1: #0466C8;
+            --color-2: #0353A4;
+            --color-3: #023E7D;
+            --color-4: #002855;
+            --color-5: #001845;
+            --color-6: #001233;
+            --color-7: #33415C;
+            --color-8: #5C677D;
+            --color-9: #7D8597;
+            --color-10: #979DAC;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            background: linear-gradient(135deg, var(--color-6) 0%, var(--color-5) 50%, var(--color-4) 100%);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .creator {
+            color: var(--color-9);
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            text-align: center;
+            background: var(--color-5);
+            padding: 8px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--color-7);
+        }
+        .creator strong { color: var(--color-1); }
+        h1 {
+            color: var(--color-10);
+            margin-bottom: 10px;
+            text-shadow: 0 2px 8px rgba(4, 102, 200, 0.5);
+            font-size: 2rem;
+        }
+        .subtitle { color: var(--color-9); margin-bottom: 25px; font-size: 1rem; text-align: center; }
+        .game-container {
+            background: var(--color-5);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--color-7);
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            position: relative;
+        }
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--color-6);
+            padding: 12px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--color-7);
+            gap: 10px;
+        }
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            min-width: 0;
+            padding: 4px 8px;
+            border-radius: 8px;
+            background: var(--color-5);
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--color-9);
+            margin-bottom: 6px;
+            white-space: nowrap;
+        }
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--color-1);
+            white-space: nowrap;
+        }
+        #timer { color: var(--color-1); transition: color 0.3s; }
+        #timer.warning { color: #ff4757; animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--color-6);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-3), var(--color-1));
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 4px;
+        }
+        .verb-card {
+            background: linear-gradient(145deg, var(--color-3), var(--color-4));
+            padding: 40px 20px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            border: 2px solid var(--color-2);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .verb-card::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(4, 102, 200, 0.15) 0%, transparent 70%);
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .verb-text {
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 3px 10px rgba(4, 102, 200, 0.7);
+            position: relative;
+            z-index: 1;
+            direction: rtl;
+        }
+        .translate-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            direction: rtl;
+        }
+        .translate-input {
+            flex: 1;
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            background: var(--color-6);
+            color: white;
+            border: 2px solid var(--color-7);
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .translate-input:focus { border-color: var(--color-1); }
+        .translate-input::placeholder { color: var(--color-8); }
+        .translate-input:disabled { opacity: 0.6; cursor: not-allowed; }
+        .check-btn {
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            font-weight: bold;
+            background: var(--color-2);
+            color: white;
+            border: 2px solid var(--color-1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .check-btn:hover:not(:disabled) { background: var(--color-1); }
+        .check-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .translation-result {
+            min-height: 32px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        .translation-result.correct { color: #57cc99; }
+        .translation-result.wrong { color: #ff6b6b; }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .option-btn {
+            padding: 18px 10px;
+            font-size: 1.3rem;
+            font-family: inherit;
+            font-weight: bold;
+            background: var(--color-4);
+            color: var(--color-10);
+            border: 2px solid var(--color-7);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: var(--color-3);
+            border-color: var(--color-1);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(4, 102, 200, 0.3);
+        }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.6; }
+        .option-btn.correct {
+            background: #2a9d8f;
+            border-color: #57cc99;
+            color: white;
+            animation: correctPop 0.4s ease;
+        }
+        @keyframes correctPop { 0% { transform: scale(1); } 50% { transform: scale(1.08); } 100% { transform: scale(1); } }
+        .option-btn.wrong {
+            background: #e63946;
+            border-color: #ff6b6b;
+            color: white;
+            animation: shake 0.4s;
+        }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .feedback {
+            min-height: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .feedback.success { color: #57cc99; }
+        .feedback.error { color: #ff6b6b; }
+        .action-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--color-1), var(--color-2));
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(4, 102, 200, 0.4);
+        }
+        .action-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(4, 102, 200, 0.6); }
+        .action-btn.hidden { display: none; }
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        .screen.active { display: flex; }
+        .screen h2 { color: var(--color-1); font-size: 1.8rem; }
+        .screen p { color: var(--color-9); font-size: 1.1rem; line-height: 1.8; text-align: center; }
+        .final-score-box {
+            background: var(--color-6);
+            padding: 25px 50px;
+            border-radius: 15px;
+            border: 2px solid var(--color-3);
+            margin: 15px 0;
+        }
+        .final-score-box .big-number {
+            font-size: 3rem;
+            color: var(--color-1);
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(4, 102, 200, 0.6);
+        }
+        .hidden { display: none !important; }
+
+        .best-score {
+            color: var(--color-9);
+            font-size: 0.95rem;
+            margin-top: 5px;
+        }
+        .best-score span { color: var(--color-1); font-weight: bold; }
+
+        .report-box {
+            background: var(--color-6);
+            border: 2px solid var(--color-7);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 10px 0 15px;
+            max-height: 320px;
+            overflow-y: auto;
+            width: 100%;
+            text-align: right;
+        }
+        .report-box::-webkit-scrollbar { width: 8px; }
+        .report-box::-webkit-scrollbar-track { background: var(--color-5); border-radius: 4px; }
+        .report-box::-webkit-scrollbar-thumb { background: var(--color-3); border-radius: 4px; }
+        .report-item {
+            padding: 10px 12px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            background: var(--color-5);
+            border-right: 4px solid var(--color-7);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+        .report-item.perfect { border-right-color: #57cc99; }
+        .report-item.partial { border-right-color: #ffb703; }
+        .report-item.failed { border-right-color: #ff6b6b; }
+        .report-item .r-verb { font-weight: bold; color: var(--color-1); font-size: 1.1rem; }
+        .report-item .r-line { color: var(--color-9); font-size: 0.85rem; }
+        .report-item .r-ok { color: #57cc99; }
+        .report-item .r-no { color: #ff6b6b; }
+
+        .report-summary {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .report-summary div {
+            background: var(--color-5);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .report-summary .rs-correct { color: #57cc99; font-weight: bold; }
+        .report-summary .rs-wrong { color: #ff6b6b; font-weight: bold; }
+
+        @media (max-width: 500px) {
+            .verb-text { font-size: 2rem; }
+            .options-grid { grid-template-columns: 1fr; }
+            .game-container { padding: 20px 15px; }
+            .stats-bar { padding: 8px 10px; gap: 5px; }
+            .stat-item { padding: 4px; }
+            .stat-label { font-size: 0.65rem; }
+            .stat-value { font-size: 1.1rem; }
+            .translate-section { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="creator">توسط <strong>محمد صدرا شبان نیا</strong> - پایه هشتم، کلاس ۱۸</div>
+    <h1>🎴 کارت‌های فعل</h1>
+    <p class="subtitle">فعل را ترجمه کن، نوع آن را انتخاب کن و امتیاز بگیر!</p>
+
+    <div class="game-container">
+        
+        <div id="start-screen" class="screen active">
+            <h2>آماده‌ای؟</h2>
+            <p>
+                در این بازی، یک فعل عربی نمایش داده می‌شود.<br>
+                باید ترجمه آن را بنویسی و نوع آن (ماضی / مضارع / امر) را انتخاب کنی.<br>
+                <strong style="color: var(--color-1);">ترجمه درست: ۵ امتیاز</strong><br>
+                <strong style="color: var(--color-1);">نوع درست: ۵ امتیاز</strong><br>
+                <strong style="color: #ff6b6b;">زمان محدود: ۳۰ ثانیه!</strong>
+            </p>
+            <div class="best-score">🏅 بهترین امتیاز شما: <span id="best-score-start">0</span> از ۱۰۰</div>
+            <button class="action-btn" onclick="startGame()">شروع بازی</button>
+        </div>
+
+        <div id="game-screen" class="screen">
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">امتیاز</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">سوال</span>
+                    <span class="stat-value" id="question-number">1/10</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">زمان</span>
+                    <span class="stat-value" id="timer">30</span>
+                </div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <div class="verb-card">
+                <div class="verb-text" id="verb-text">...</div>
+            </div>
+            <div class="translate-section">
+                <input type="text" id="translate-input" class="translate-input" placeholder="ترجمه فارسی را بنویسید..." autocomplete="off">
+                <button id="check-btn" class="check-btn" onclick="checkTranslation()">بررسی ترجمه</button>
+            </div>
+            <div class="translation-result" id="translation-result"></div>
+            <div class="options-grid" id="options-container"></div>
+            <div class="feedback" id="feedback"></div>
+            <button class="action-btn hidden" id="next-btn" onclick="nextQuestion()">سوال بعدی ➔</button>
+        </div>
+
+        <div id="end-screen" class="screen">
+            <h2>🎉 بازی تمام شد!</h2>
+            <div class="final-score-box">
+                <div style="color: var(--color-9); margin-bottom: 5px;">امتیاز نهایی شما</div>
+                <div class="big-number" id="final-score">0</div>
+                <div class="best-score">🏅 بهترین رکورد شما: <span id="best-score-end">0</span> از ۱۰۰</div>
+                <div style="color: var(--color-9); font-size: 0.9rem; margin-top: 10px;" id="final-message"></div>
+            </div>
+            <div class="report-box" id="report-box"></div>
+            <button class="action-btn" onclick="restartGame()">🔄 بازی مجدد</button>
+        </div>
+
+    </div>
+
+    <script>
+        const allQuestions = [
+            { verb: "ذَهَبَ", type: "ماضی", translation: ["رفت", "رفتند", "او رفت"] },
+            { verb: "يَكْتُبُ", type: "مضارع", translation: ["می‌نویسد", "می نویسد", "مینویسد"] },
+            { verb: "اُكْتُبْ", type: "امر", translation: ["بنویس", "بنویسید"] },
+            { verb: "جَلَسَ", type: "ماضی", translation: ["نشست", "نشستند", "او نشست"] },
+            { verb: "يَذْهَبُ", type: "مضارع", translation: ["می‌رود", "می رود", "میرود"] },
+            { verb: "اِجْلِسْ", type: "امر", translation: ["بنشین", "بنشینید"] },
+            { verb: "قَرَأَ", type: "ماضی", translation: ["خواند", "خواندند", "او خواند"] },
+            { verb: "يَقْرَأُ", type: "مضارع", translation: ["می‌خواند", "می خواند", "میخواند"] },
+            { verb: "اِقْرَأْ", type: "امر", translation: ["بخوان", "بخوانید"] },
+            { verb: "فَتَحَ", type: "ماضی", translation: ["باز کرد", "بازکرد", "او باز کرد"] },
+            { verb: "يَفْتَحُ", type: "مضارع", translation: ["باز می‌کند", "باز میکند", "باز می کند"] },
+            { verb: "اِفْتَحْ", type: "امر", translation: ["باز کن", "باز کنید"] },
+            { verb: "سَمِعَ", type: "ماضی", translation: ["شنید", "شنیدند", "او شنید"] },
+            { verb: "يَسْمَعُ", type: "مضارع", translation: ["می‌شنود", "می شنود", "میشنود"] },
+            { verb: "اِسْمَعْ", type: "امر", translation: ["بشنو", "بشنوید"] },
+            { verb: "نَصَرَ", type: "ماضی", translation: ["یاری کرد", "کمک کرد", "یاری کرد"] },
+            { verb: "يَنْصُرُ", type: "مضارع", translation: ["یاری می‌کند", "کمک می‌کند", "یاری میکند"] },
+            { verb: "اُنْصُرْ", type: "امر", translation: ["یاری کن", "کمک کن"] },
+            { verb: "كَتَبَ", type: "ماضی", translation: ["نوشت", "نوشتند", "او نوشت"] },
+            { verb: "يَجْلِسُ", type: "مضارع", translation: ["می‌نشیند", "می نشیند", "مینشیند"] }
+        ];
+
+        const TOTAL_QUESTIONS = 10;
+        const TIME_PER_QUESTION = 30;
+        const TRANSLATE_POINTS = 5;
+        const TYPE_POINTS = 5;
+        const OPTIONS = ["ماضی", "مضارع", "امر"];
+        const BEST_SCORE_KEY = "arabic_verb_game_best_score";
+
+        let gameQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let timerInterval = null;
+        let timeLeft = TIME_PER_QUESTION;
+        let translationAnswered = false;
+        let typeAnswered = false;
+        let reportData = [];
+
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const endScreen = document.getElementById('end-screen');
+        const verbText = document.getElementById('verb-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreEl = document.getElementById('score');
+        const questionNumberEl = document.getElementById('question-number');
+        const timerEl = document.getElementById('timer');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+        const translateInput = document.getElementById('translate-input');
+        const checkBtn = document.getElementById('check-btn');
+        const translationResult = document.getElementById('translation-result');
+        const bestScoreStart = document.getElementById('best-score-start');
+        const bestScoreEnd = document.getElementById('best-score-end');
+        const reportBox = document.getElementById('report-box');
+
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx && AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                if (ctx.state === 'suspended') ctx.resume();
+                const now = ctx.currentTime;
+                if (type === 'correct') {
+                    [523.25, 659.25, 783.99].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.0001, now + i * 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.08 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.08);
+                        osc.stop(now + i * 0.08 + 0.3);
+                    });
+                } else if (type === 'wrong') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.3);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'win') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.0001, now + i * 0.12);
+                        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.12 + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.12 + 0.4);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.12);
+                        osc.stop(now + i * 0.12 + 0.45);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function getBestScore() {
+            const val = localStorage.getItem(BEST_SCORE_KEY);
+            return val ? parseInt(val, 10) : 0;
+        }
+
+        function saveBestScore(newScore) {
+            const current = getBestScore();
+            if (newScore > current) {
+                localStorage.setItem(BEST_SCORE_KEY, newScore);
+                return true;
+            }
+            return false;
+        }
+
+        function updateBestScoreDisplay() {
+            const best = getBestScore();
+            bestScoreStart.innerText = best;
+            bestScoreEnd.innerText = best;
+        }
+
+        function shuffle(array) {
+            return array.sort(() => Math.random() - 0.5);
+        }
+
+        function normalizeText(text) {
+            return text.trim()
+                .replace(/\u200c/g, '')
+                .replace(/ي/g, 'ی')
+                .replace(/ك/g, 'ک')
+                .replace(/\s+/g, '')
+                .replace(/[.،,؟?!]/g, '');
+        }
+
+        function startGame() {
+            gameQuestions = shuffle([...allQuestions]).slice(0, TOTAL_QUESTIONS);
+            currentIndex = 0;
+            score = 0;
+            reportData = [];
+            scoreEl.innerText = score;
+            startScreen.classList.remove('active');
+            endScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            translationAnswered = false;
+            typeAnswered = false;
+            feedback.innerText = '';
+            feedback.className = 'feedback';
+            translationResult.innerText = '';
+            translationResult.className = 'translation-result';
+            nextBtn.classList.add('hidden');
+            
+            const q = gameQuestions[currentIndex];
+            verbText.innerText = q.verb;
+            questionNumberEl.innerText = `${currentIndex + 1}/${TOTAL_QUESTIONS}`;
+            progressBar.style.width = `${((currentIndex) / TOTAL_QUESTIONS) * 100}%`;
+
+            translateInput.value = '';
+            translateInput.disabled = false;
+            checkBtn.disabled = false;
+            setTimeout(() => translateInput.focus(), 100);
+
+            optionsContainer.innerHTML = '';
+            shuffle([...OPTIONS]).forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkType(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = TIME_PER_QUESTION;
+            timerEl.innerText = timeLeft;
+            timerEl.classList.remove('warning');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.innerText = timeLeft;
+                if (timeLeft <= 8) timerEl.classList.add('warning');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timeOut();
+                }
+            }, 1000);
+        }
+
+        function timeOut() {
+            if (typeAnswered && translationAnswered) return;
+            clearInterval(timerInterval);
+            
+            if (!translationAnswered) {
+                translationAnswered = true;
+                translateInput.disabled = true;
+                checkBtn.disabled = true;
+                const correctTrans = gameQuestions[currentIndex].translation[0];
+                translationResult.innerText = `⏰ زمان ترجمه تمام شد! ترجمه صحیح: ${correctTrans}`;
+                translationResult.className = 'translation-result wrong';
+            }
+
+            if (!typeAnswered) {
+                typeAnswered = true;
+                feedback.innerText = `⏰ زمان تمام شد! نوع درست: ${gameQuestions[currentIndex].type}`;
+                feedback.className = 'feedback error';
+                revealCorrectType();
+                disableTypeButtons();
+            }
+
+            nextBtn.classList.remove('hidden');
+        }
+
+        function checkTranslation() {
+            if (translationAnswered) return;
+            const userAnswer = translateInput.value.trim();
+            if (userAnswer === '') {
+                translationResult.innerText = '⚠️ لطفاً ترجمه را وارد کنید!';
+                translationResult.className = 'translation-result wrong';
+                return;
+            }
+
+            translationAnswered = true;
+            translateInput.disabled = true;
+            checkBtn.disabled = true;
+
+            const correctTranslations = gameQuestions[currentIndex].translation;
+            const normalizedUser = normalizeText(userAnswer);
+            const isCorrect = correctTranslations.some(t => normalizeText(t) === normalizedUser);
+
+            if (isCorrect) {
+                score += TRANSLATE_POINTS;
+                scoreEl.innerText = score;
+                translationResult.innerText = '✅ ترجمه درست بود! +۵ امتیاز';
+                translationResult.className = 'translation-result correct';
+                playSound('correct');
+            } else {
+                translationResult.innerText = `❌ ترجمه اشتباه! صحیح: ${correctTranslations[0]}`;
+                translationResult.className = 'translation-result wrong';
+                playSound('wrong');
+            }
+
+            checkFinish();
+        }
+
+        function checkType(selected, btnElement) {
+            if (typeAnswered) return;
+            typeAnswered = true;
+
+            const correctType = gameQuestions[currentIndex].type;
+            
+            if (selected === correctType) {
+                btnElement.classList.add('correct');
+                score += TYPE_POINTS;
+                scoreEl.innerText = score;
+                feedback.innerText = '✅ نوع فعل درست بود! +۵ امتیاز';
+                feedback.className = 'feedback success';
+                playSound('correct');
+            } else {
+                btnElement.classList.add('wrong');
+                feedback.innerText = `❌ نوع فعل اشتباه! جواب درست: ${correctType}`;
+                feedback.className = 'feedback error';
+                revealCorrectType();
+                playSound('wrong');
+            }
+
+            disableTypeButtons();
+            checkFinish();
+        }
+
+        function checkFinish() {
+            if (translationAnswered && typeAnswered) {
+                clearInterval(timerInterval);
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function revealCorrectType() {
+            const correctType = gameQuestions[currentIndex].type;
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (btn.innerText === correctType) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        function disableTypeButtons() {
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+        }
+
+        function nextQuestion() {
+            saveReportForCurrent();
+            currentIndex++;
+            if (currentIndex < TOTAL_QUESTIONS) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function saveReportForCurrent() {
+            const q = gameQuestions[currentIndex];
+            const userTrans = translateInput.value.trim();
+            const transAnswered = translationAnswered;
+            const transCorrect = transAnswered && q.translation.some(t => normalizeText(t) === normalizeText(userTrans));
+            const typeBtn = [...document.querySelectorAll('.option-btn')].find(b => b.classList.contains('correct') && b.innerText === q.type);
+            const userType = document.querySelector('.option-btn.wrong')?.innerText || (typeBtn ? q.type : null);
+            const typeCorrect = typeAnswered && userType === q.type;
+            
+            reportData.push({
+                verb: q.verb,
+                correctType: q.type,
+                correctTrans: q.translation[0],
+                userTrans: userTrans || "—",
+                transAnswered: transAnswered,
+                transCorrect: transCorrect,
+                typeAnswered: typeAnswered,
+                userType: userType || "—",
+                typeCorrect: typeCorrect
+            });
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            gameScreen.classList.remove('active');
+            endScreen.classList.add('active');
+            progressBar.style.width = '100%';
+            
+            finalScoreEl.innerText = score;
+            const maxScore = TOTAL_QUESTIONS * (TRANSLATE_POINTS + TYPE_POINTS);
+            const percent = (score / maxScore) * 100;
+
+            const isNewRecord = saveBestScore(score);
+            updateBestScoreDisplay();
+
+            if (isNewRecord && score > 0) {
+                finalMessage.innerText = '🏆 رکورد جدید! عالی بود!';
+            } else if (percent === 100) {
+                finalMessage.innerText = '🏆 عالی بود! تو یک استاد عربی هستی!';
+            } else if (percent >= 70) {
+                finalMessage.innerText = '👏 خیلی خوب بود! کمی تمرین بیشتر و کامل می‌شوی.';
+            } else if (percent >= 40) {
+                finalMessage.innerText = '💪 قابل قبول بود، اما جای پیشرفت داری.';
+            } else {
+                finalMessage.innerText = '📚 نیاز به تمرین بیشتر داری. ناامید نشو!';
+            }
+
+            renderReport();
+            playSound('win');
+        }
+
+        function renderReport() {
+            const correctCount = reportData.filter(r => r.transCorrect && r.typeCorrect).length;
+            const partialCount = reportData.filter(r => (r.transCorrect && !r.typeCorrect) || (!r.transCorrect && r.typeCorrect)).length;
+            const wrongCount = reportData.filter(r => !r.transCorrect && !r.typeCorrect).length;
+
+            let html = `
+                <div class="report-summary">
+                    <div>کامل درست: <span class="rs-correct">${correctCount}</span></div>
+                    <div>نیمه درست: <span style="color:#ffb703;font-weight:bold;">${partialCount}</span></div>
+                    <div>کامل غلط: <span class="rs-wrong">${wrongCount}</span></div>
+                </div>
+            `;
+
+            reportData.forEach((r, i) => {
+                let cls = 'failed';
+                if (r.transCorrect && r.typeCorrect) cls = 'perfect';
+                else if (r.transCorrect || r.typeCorrect) cls = 'partial';
+
+                const transLine = r.transCorrect
+                    ? `<span class="r-ok">✅ ترجمه: ${r.userTrans}</span>`
+                    : `<span class="r-no">❌ ترجمه شما: ${r.userTrans} | صحیح: ${r.correctTrans}</span>`;
+
+                const typeLine = r.typeCorrect
+                    ? `<span class="r-ok">✅ نوع: ${r.userType}</span>`
+                    : `<span class="r-no">❌ نوع شما: ${r.userType} | صحیح: ${r.correctType}</span>`;
+
+                html += `
+                    <div class="report-item ${cls}">
+                        <div class="r-verb">${i + 1}. ${r.verb}</div>
+                        <div class="r-line">${transLine}</div>
+                        <div class="r-line">${typeLine}</div>
+                    </div>
+                `;
+            });
+
+            reportBox.innerHTML = html;
+        }
+
+        function restartGame() {
+            endScreen.classList.remove('active');
+            startScreen.classList.add('active');
+        }
+
+        translateInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkTranslation();
+            }
+        });
+
+        updateBestScoreDisplay();
+    </script>
+</body>
+</html>
